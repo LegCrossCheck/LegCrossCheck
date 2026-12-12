@@ -1,55 +1,30 @@
 # CrossCheck
 
-CS 437 final project: two ankle-worn nodes that detect leg crossing and leg bouncing and buzz after the habit lasts 20–60 s.
+CS 437 final project · Kevin Chen, Yuhao Cheng, Tong Li · Fall 2026
 
-- **Node A (emitter):** ESP32-S3 Feather, 9-DoF IMU, IR LED (3 drive levels), magnet, vibration motor
-- **Node B (receiver):** ESP32-S3 Feather, 9-DoF IMU (magnetometer reads Node A's magnet), TSSP77038 + TSOP38238 IR receivers, DRV5032 hall switch, vibration motor
-- Nodes talk over ESP-NOW; a decision tree on Node A classifies normal / crossed / bouncing
+Two ankle nodes stream infrared and motion measurements to an iOS app. It tracks leg crossing and bouncing independently, reminds the wearer when a habit persists and records episodes locally.
 
-Team: Yuhao Cheng, Tong Li, Kaijia Chen.
+[Report (PDF)](output/acm/main.pdf) · [LaTeX and vector figures](output/acm/) · [Video production notes](video/README.md) · [iOS setup](ios/README.md)
 
-## Layout
+## Run the system
 
-```
-firmware/
-  node_a/        current firmware, Case A (left ankle)
-  node_b/        current firmware, Case B (right ankle)
-  tests/         one sketch per week-1 test
-  experiments/   early sketches, kept for reference
-monitor/         browser dashboard for both nodes (USB serial or BLE)
-hardware/
-  schematics/    KiCad schematics (breadboard stage)
-  enclosure/     case STEP files (v9 current)
-  cad_parts/     Adafruit STEP models of the parts
-  figures/       circuit and assembly diagrams
-analysis/        Python: serial logger, plots, training, tree export to C
-data/            raw logs from each session
-docs/            proposal, design update, parts list, handoff notes (HANDOFF.md)
-```
+1. Build and flash [node A](firmware/node_a/node_a.ino) for the left ankle and [node B](firmware/node_b/node_b.ino) for the right. See the [firmware guide](firmware/README.md) and [enclosures](hardware/enclosure/README.md).
+2. Open the [Xcode project](ios/CrossCheck.xcodeproj), select your signing team and run on an iPhone. Allow Bluetooth and notifications. Leave simulated sensors off for real hardware.
+3. Strap the nodes to the outside of the ankles. Verify that both devices connect, then check the infrared link in both crossing directions. Set the reminder delay in Settings. The default is five seconds.
+4. For debugging or recording trials, open [the monitor](monitor/crosscheck_monitor.html) in a compatible desktop browser. Use USB serial or BLE. The app can also run with simulated sensors for UI testing.
 
-Start with **[docs/HANDOFF.md](docs/HANDOFF.md)** for the current status, wiring, and next steps.
+## Signal path
 
-## Toolchain
+| Stage | Implementation |
+| --- | --- |
+| Optical link | Both nodes emit 38 kHz bursts every 50–70 ms. A sends 20 cycles (0.53 ms), B sends 40 (1.05 ms). Each filters for its peer and ignores local transmission plus 1.5 ms. |
+| Motion | Each Feather reads acceleration and angular velocity at 100 Hz and sends ten samples per JSON line over BLE Nordic UART. |
+| Crossing | A recent peer hit and at least three pulses/s on either live node qualify at normal sensitivity. The app holds the link for 1.5 s. |
+| Bouncing | The app tests 2 s windows every 100 ms. Normal sensitivity requires acceleration RMS above 120 mg, gyro RMS below 90 degrees/s, a peak in 2.5–9 Hz and over half the analyzed power in that band. At least 60% of the last 10–30 decisions must pass. |
+| Feedback | Separate timers trigger phone notifications and haptic feedback. A three-second grace period keeps brief interruptions in one episode. |
 
-**Firmware:** Arduino (C++) with the Espressif `arduino-esp32` core, built with arduino-cli or Arduino IDE 2.
+## Evaluation
 
-- Board manager URL: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, install **esp32 by Espressif**
-- Board: **Adafruit Feather ESP32-S3** (2 MB PSRAM or No PSRAM, per the board label), or **Adafruit Feather ESP32-S3 TFT** for the TFT board
-- Libraries: **Adafruit LSM6DS**, **Adafruit LIS3MDL**
-- Built into the core: ESP-NOW, RMT (38 kHz IR), deep sleep
-- Upload over a USB-C data cable; if it hangs, hold BOOT and tap RESET
+The [reported results](output/acm/video_results.csv) come from Kevin's evaluation in the final video. One wearer performed three rounds of 16 prompted activities, ten seconds each. All reported crossing and bouncing windows were detected. About 30% of fidget windows triggered the motion rule. A positive window does not by itself trigger a reminder. The earlier hardware-fault logs are excluded. The five-hour battery figure is an estimate.
 
-**Analysis:** Python 3.12 via uv, with `pyserial`, `numpy`, `pandas`, `matplotlib`, `scikit-learn`, and `micromlgen` or `emlearn` for exporting the tree to C.
-
-## Week-1 tests
-
-Postures for every test: neutral sit, ankle cross, knee-over-knee, figure-4, feet tucked together, with all three of us.
-
-| # | Test | Pass if |
-|---|---|---|
-| 1 | IR line of sight | At some drive level: ≥ 90% hits when crossed, ≤ 5% when not |
-| 2 | Magnet distance | Crossed and uncrossed separate in ≥ 90% of samples after baseline subtraction |
-| 4 | IMU data | Leave-one-person-out tree: ≥ 90% for bouncing and figure-4 |
-| 5 | Power | Under 1 mA average seated with no events |
-
-Test 3 (ToF) is dropped; the distance sensor is not part of the design.
+The [November handoff](docs/HANDOFF.md), proposal, breadboard KiCad files and week-one experiments document earlier designs. The final app performs classification on the phone. See Figures 2–4 in the report for assembly, wiring and timing.

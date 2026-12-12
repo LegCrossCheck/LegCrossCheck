@@ -6,7 +6,7 @@ struct CrossCheckApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            DeviceFrame { ContentView() }
                 .environment(model)
                 .preferredColorScheme(.dark)
         }

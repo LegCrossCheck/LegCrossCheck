@@ -1,0 +1,8 @@
+faster-whisper==1.2.1
+imageio-ffmpeg==0.6.0
+numpy==2.0.2
+pillow==11.3.0
+scipy==1.13.1
+moderngl==5.13.0
+glcontext==3.2.0
+trimesh==4.12.2

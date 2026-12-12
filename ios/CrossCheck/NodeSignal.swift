@@ -12,8 +12,7 @@ struct BounceFeatures {
 /// Signal processing for one node. Fed with the firmware's IMU batches:
 /// 10 samples per line, each [ax, ay, az] in mg and [gx, gy, gz] in 0.1 deg/s, at 100 Hz.
 ///
-/// Thresholds come from Yuhao's 2026-11-25 recordings: every 2 s window of real
-/// bouncing passed, and no window of sitting still, crossing or walking did.
+/// Window decisions feed a rolling vote before the app starts its timer.
 final class NodeSignal {
     static let sampleRate = 100.0
     static let window = 200                  // 2 s for the frequency analysis

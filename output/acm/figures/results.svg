@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="394" viewBox="0 0 1000 394"><text x="10" y="31" font-family="Helvetica" font-weight="700" font-size="27" fill="#007e78">Bounce detector</text>
+<text x="10" y="65" font-family="Helvetica" font-weight="400" font-size="22" fill="#486477">Two-second windows flagged</text>
+<text x="10" y="121" font-family="Helvetica" font-weight="400" font-size="23" fill="#152f46">Bouncing</text>
+<rect x="182" y="102" width="285" height="21" rx="3" fill="#edf2f7"/>
+<rect x="182" y="102" width="285.0" height="21" rx="3" fill="#007e78"/>
+<text x="483" y="121" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">100%</text>
+<text x="10" y="182" font-family="Helvetica" font-weight="400" font-size="23" fill="#152f46">Sitting still</text>
+<rect x="182" y="163" width="285" height="21" rx="3" fill="#edf2f7"/>
+<text x="483" y="182" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">0%</text>
+<text x="10" y="243" font-family="Helvetica" font-weight="400" font-size="23" fill="#152f46">Legs crossed</text>
+<rect x="182" y="224" width="285" height="21" rx="3" fill="#edf2f7"/>
+<text x="483" y="243" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">0%</text>
+<text x="10" y="304" font-family="Helvetica" font-weight="400" font-size="23" fill="#152f46">Walking</text>
+<rect x="182" y="285" width="285" height="21" rx="3" fill="#edf2f7"/>
+<text x="483" y="304" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">0%</text>
+<text x="10" y="365" font-family="Helvetica" font-weight="400" font-size="23" fill="#152f46">Fidgeting</text>
+<rect x="182" y="346" width="285" height="21" rx="3" fill="#edf2f7"/>
+<rect x="182" y="346" width="85.5" height="21" rx="3" fill="#cb6420"/>
+<text x="483" y="365" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">~30%</text>
+<path d="M585 7 V382" stroke="#c7d5dc" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="618" y="31" font-family="Helvetica" font-weight="700" font-size="27" fill="#007e78">Crossing detector</text>
+<text x="618" y="65" font-family="Helvetica" font-weight="400" font-size="22" fill="#486477">Six poses, both leg orders</text>
+<rect x="618" y="91" width="373" height="160" rx="9" fill="#e8f4f2"/>
+<text x="639" y="156" font-family="Helvetica" font-weight="700" font-size="54" fill="#007e78">100%</text>
+<text x="640" y="192" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">of crossed windows detected</text>
+<text x="640" y="226" font-family="Helvetica" font-weight="400" font-size="22" fill="#486477">Knee, ankle and figure four</text>
+<rect x="618" y="268" width="373" height="110" rx="9" fill="#edf2f7"/>
+<text x="639" y="315" font-family="Helvetica" font-weight="700" font-size="31" fill="#152f46">0 false alarms</text>
+<text x="640" y="351" font-family="Helvetica" font-weight="400" font-size="23" fill="#486477">during normal sitting</text>
+</svg>

@@ -90,16 +90,55 @@ canvas { display: block; width: 100%; height: 100px; margin-top: 4px; border: 1p
   margin: 0; max-height: 90px; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
   color: var(--dim); white-space: pre-wrap; word-break: break-all;
 }
+
+/* ---- collection mode ---- */
+#col { padding: 14px 20px 0; max-width: 1500px; margin: 0 auto; }
+.col-box { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 6px; padding: 16px 20px; }
+.col-box.ph-ready { border-left-color: var(--idle); }
+.col-box.ph-countdown { border-left-color: var(--warn); }
+.col-box.ph-rec, .col-box.ph-script { border-left-color: var(--hit); }
+.col-box.ph-done { border-left-color: var(--ok); }
+.col-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.col-head h2 { font-size: 18px; margin: 0 auto 0 0; }
+.col-meta { color: var(--dim); font-size: 14px; }
+.col-pose { font-size: 44px; font-weight: 700; line-height: 1.2; margin: 6px 0 2px; }
+.col-desc { font-size: 20px; color: var(--dim); margin: 0 0 8px; }
+.col-timer { font-size: 64px; font-weight: 700; line-height: 1.1; }
+.col-hint { font-size: 16px; margin: 8px 0; }
+.col-warn { color: var(--warn); font-weight: 600; }
+.col-bad { color: var(--hit); font-weight: 600; }
+.col-good { color: var(--ok); font-weight: 600; }
+.col-bar { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.col-bar div { height: 100%; width: 0; background: var(--hit); }
+.col-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.col-actions button { font-size: 16px; padding: 8px 18px; }
+.col-actions button.primary { background: var(--ink); color: var(--panel); }
+.col-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin: 10px 0; }
+.col-form label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--dim); }
+.col-form input, .col-form select {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px;
+}
+.col-checks { list-style: none; padding: 0; margin: 8px 0; font-size: 14px; }
+.col-checks li::before { content: '○ '; }
+.col-checks li.ok::before { content: '✓ '; color: var(--ok); }
+.col-checks li.bad::before { content: '✗ '; color: var(--hit); }
+.col-checks li.warn::before { content: '! '; color: var(--warn); }
+.col-table { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.col-table td { padding: 2px 14px 2px 0; }
+.col-table tr.now td { font-weight: 700; color: var(--hit); }
+kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
 </style>
 </head>
 <body>
 <header>
   <h1>CrossCheck 监视台</h1>
+  <button id="colOpen">采集模式</button>
   <button id="rec">开始录制</button>
   <button id="addBle">添加蓝牙设备</button>
   <button id="addUsb">添加 USB 设备</button>
 </header>
 <div id="notice"></div>
+<div id="col" hidden><div class="col-box" id="colBody"></div></div>
 
 <main id="main"></main>
 
@@ -216,8 +255,8 @@ for (const id of ['A', 'B']) {
 function setState(p, text, cls) { p.el.state.textContent = text; p.el.state.className = 'state ' + (cls || ''); }
 
 // ---------------- connections ----------------
-// A connection does not know which node it is until the first status line (or the
-// Bluetooth name) says so. Then it is bound to that panel.
+// A connection does not know which node it is until the first status line says so.
+// Then it is bound to that panel.
 function bind(conn, id) {
   const p = panels[id];
   if (!p) return false;
@@ -263,6 +302,7 @@ function feed(conn, chunk) {
 let recLines = null, recStart = 0;
 const recBtn = document.getElementById('rec');
 recBtn.addEventListener('click', () => {
+  if (!recLines && col.on) { notice('采集模式开着时不能手动录制，先退出采集模式。'); return; }
   if (!recLines) { recLines = []; recStart = Date.now(); recBtn.textContent = '停止并保存 (0 秒)'; return; }
   const blob = new Blob([recLines.join('\n') + '\n'], { type: 'application/x-ndjson' });
   const d = new Date(recStart), z = n => String(n).padStart(2, '0');
@@ -287,7 +327,11 @@ function onLine(conn, line) {
       }
       if (!d.node || !bind(conn, d.node)) return;
     }
-    if (recLines) recLines.push('{"node":"' + conn.node + '","pc":' + Date.now() + ',"d":' + line + '}');
+    if (recLines || col.lines) {
+      const rec = '{"node":"' + conn.node + '","pc":' + Date.now() + ',"d":' + line + '}';
+      if (recLines) recLines.push(rec);
+      if (col.lines) { col.lines.push(rec); col.lineTotal++; }
+    }
     update(panels[conn.node], d);
     return;
   }
@@ -330,8 +374,8 @@ async function addBle() {
         return (rx.writeValueWithoutResponse ? rx.writeValueWithoutResponse(bytes) : rx.writeValue(bytes)).catch(() => {});
       };
     } catch (e) {}                                           // older firmware: no command channel
-    const m = /-([AB])$/.exec(dev.name || '');
-    if (m && !bind(conn, m[1])) return;
+    // Which node this is comes from the first status line ("node":"A"/"B"), not from
+    // dev.name: macOS can show a board's old cached name after it is reflashed.
     await ch.startNotifications();
   } catch (e) {
     if (e.name === 'NotFoundError') return;                  // picker was closed
@@ -502,9 +546,485 @@ setInterval(() => {
       if (stalled) setState(p, via + '已连接，但没有数据', 'err');
       else setState(p, via + '已连接，IMU ' + p.sampleCount + ' 点/秒', 'on');
     }
+    p.lastRate = p.conn ? p.sampleCount : 0;
     p.sampleCount = 0;
   }
+  colEverySecond();
 }, 1000);
+
+// =====================================================================
+// Collection mode: walks the subject through the protocol, writes label
+// events into the recording, and saves one .jsonl per part.
+// Label lines look like {"node":"meta","pc":<ms>,"d":{"event":...}}.
+// =====================================================================
+const PROTOCOL = 'crosscheck-collect-v1';
+const SEG_SEC = 10, CD_SEC = 3, ROUNDS = 3, MIN_RATE = 90, LOW_RATE = 80;
+const POSTURES = [
+  ['sit_flat', '正常坐', '双脚平放地上，与肩同宽'],
+  ['feet_tucked', '脚收到椅子下', '双脚并拢往后收，脚踝不交叉'],
+  ['feet_together', '双脚并拢', '双脚并拢平放，两个设备离得很近'],
+  ['legs_out', '腿往前伸', '双腿往前伸直，脚跟着地，不交叉'],
+  ['ankle_L', '脚踝交叉，左在上', '左脚踝搭在右脚踝上'],
+  ['ankle_R', '脚踝交叉，右在上', '右脚踝搭在左脚踝上'],
+  ['knee_L', '膝盖叠放，左在上', '左膝搭在右膝上，小腿自然垂下'],
+  ['knee_R', '膝盖叠放，右在上', '右膝搭在左膝上，小腿自然垂下'],
+  ['fig4_L', '4 字，左在上', '左脚踝搭在右膝上'],
+  ['fig4_R', '4 字，右在上', '右脚踝搭在左膝上'],
+  ['bounce_L', '左脚抖', '脚尖着地，左脚跟上下抖，用自己习惯的速度'],
+  ['bounce_R', '右脚抖', '脚尖着地，右脚跟上下抖，用自己习惯的速度'],
+  ['bounce_both', '双脚抖', '两只脚同时抖'],
+  ['knee_R_bounce', '翘腿时抖', '右膝搭左膝，悬空的右脚上下晃'],
+  ['fidget', '小动作', '正常坐，偶尔挪脚、踮一下脚、转脚踝，但不持续抖'],
+  ['walk', '走路', '站起来在房间里正常走动']
+];
+const POSE = Object.fromEntries(POSTURES.map(([code, name, desc]) => [code, { code, name, desc }]));
+// [start second, posture]; each script ends at SCRIPT_END
+const SCRIPTS = {
+  1: [[0, 'sit_flat'], [40, 'knee_R'], [80, 'sit_flat'], [110, 'bounce_R'], [140, 'ankle_L'],
+      [180, 'feet_tucked'], [210, 'fig4_R'], [250, 'fidget'], [280, 'sit_flat']],
+  2: [[0, 'sit_flat'], [40, 'knee_L'], [80, 'feet_tucked'], [110, 'bounce_L'], [140, 'ankle_R'],
+      [180, 'feet_together'], [210, 'fig4_L'], [250, 'knee_R_bounce'], [280, 'sit_flat']]
+};
+const SCRIPT_END = 310;
+
+const col = {
+  on: false, state: 'off', info: null, parts: [], partIdx: 0, lines: null,
+  seq: [], segIdx: 0, attempt: 1, t0: 0, minRate: Infinity, fail: '', lastOk: false,
+  scriptStep: -1, scriptWarn: '', aborted: false, saved: [],
+  // saving: lines = rows not yet on disk; with a folder picked they are appended to file every few seconds
+  dir: null, file: null, partActive: false, lineTotal: 0, busy: false,
+  writeChain: Promise.resolve(), writeErr: '', lastFlush: 0
+};
+const hasFS = 'showDirectoryPicker' in window;
+const colBox = document.getElementById('colBody');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+function meta(event, extra) {
+  if (col.lines) { col.lines.push(JSON.stringify({ node: 'meta', pc: Date.now(), d: Object.assign({ event }, extra || {}) })); col.lineTotal++; }
+}
+
+// ---- writing to the picked folder: <folder>/<person>/<person>_<date>_<part>.jsonl ----
+async function pickDir() {
+  try {
+    col.dir = await showDirectoryPicker({ id: 'crosscheck-data', mode: 'readwrite' });
+    colEverySecond();
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('选文件夹失败：' + e.message);
+  }
+}
+async function openPartFile(base) {
+  const dir = await col.dir.getDirectoryHandle(col.info.person, { create: true });
+  let name = base + '.jsonl';
+  for (let k = 2; ; k++) {                              // never overwrite: add _2, _3 … if the name is taken
+    try { await dir.getFileHandle(name); name = base + '_' + k + '.jsonl'; }
+    catch (e) { if (e.name === 'NotFoundError') break; throw e; }
+  }
+  const handle = await dir.getFileHandle(name, { create: true });
+  return { dir, handle, name };
+}
+// Append every pending line to the current part's file. Writes are queued so they never overlap.
+function flush() {
+  col.writeChain = col.writeChain.then(async () => {
+    const f = col.file, buf = col.lines;
+    if (!f || !buf || !buf.length) return;
+    const n = buf.length, text = buf.slice(0, n).join('\n') + '\n';
+    const size = (await f.handle.getFile()).size;
+    const w = await f.handle.createWritable({ keepExistingData: true });
+    await w.seek(size); await w.write(text); await w.close();
+    buf.splice(0, n);                                    // only drop lines once they are on disk
+    if (col.writeErr) { col.writeErr = ''; notice(''); }
+  }).catch(e => {
+    col.writeErr = '写文件失败：' + e.message + '。数据还在页面里，没丢；点“退出”会改用下载保存。';
+    notice(col.writeErr);
+  });
+  col.lastFlush = performance.now();
+  return col.writeChain;
+}
+function download(name, lines) {
+  const blob = new Blob([lines.join('\n') + '\n'], { type: 'application/x-ndjson' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ---- sound: a beep, and spoken prompts when the browser has a Chinese voice ----
+let audio = null;
+function beep(freq, ms) {
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; g.gain.value = 0.15;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + ms / 1000);
+  } catch (e) {}
+}
+function say(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = 1.1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ---- health of both nodes ----
+function nodeProblem() {
+  for (const id of ['A', 'B']) {
+    const p = panels[id];
+    if (!p.conn) return 'Node ' + id + ' 断开了';
+    if (!p.lastDataAt || performance.now() - p.lastDataAt > 1500) return 'Node ' + id + ' 没有数据';
+  }
+  return '';
+}
+function checks() {
+  const out = [];
+  for (const id of ['A', 'B']) {
+    const p = panels[id];
+    if (!p.conn) { out.push(['bad', 'Node ' + id + ' 没连接']); continue; }
+    const r = p.lastRate || 0;
+    out.push([r >= MIN_RATE ? 'ok' : 'bad', 'Node ' + id + ' 已连接，IMU ' + r + ' 点/秒' + (r >= MIN_RATE ? '' : '（需要 ' + MIN_RATE + ' 以上）')]);
+    if (p.conn.kind !== 'ble') out.push(['warn', 'Node ' + id + ' 用的是 USB，正式采集请用蓝牙，线会拉扯到腿']);
+  }
+  if (!hasFS) out.push(['warn', '这个浏览器不能直接写文件夹，每部分结束时会改用下载保存']);
+  else if (!col.dir) out.push(['bad', '还没选保存文件夹（选仓库里的 data 文件夹）']);
+  else out.push(['ok', '保存到 ' + col.dir.name + '/<名字>/，每段录完自动写入']);
+  return out;
+}
+const checksPass = () => checks().every(([k]) => k !== 'bad');
+
+// ---- state machine ----
+function colOpen() {
+  if (recLines) { notice('正在手动录制，先点“停止并保存”再进入采集模式。'); return; }
+  col.on = true; col.state = 'setup';
+  document.getElementById('col').hidden = false;
+  document.getElementById('colOpen').disabled = true;
+  recBtn.disabled = true;
+  render();
+}
+async function colClose() {
+  col.state = 'closing';                                // stops the ticker from adding more events
+  if (col.partActive) await finishPart('_partial');
+  col.on = false; col.state = 'off';
+  document.getElementById('col').hidden = true;
+  document.getElementById('colOpen').disabled = false;
+  recBtn.disabled = false;
+  speechSynthesis.cancel();
+}
+document.getElementById('colOpen').addEventListener('click', colOpen);
+
+function begin(form) {
+  const f = Object.fromEntries(new FormData(form));
+  if (!/^[a-z][a-z0-9]*$/.test(f.person)) { alert('名字只用小写字母和数字，字母开头，比如 yuhao 或 guest1。'); return; }
+  col.info = {
+    person: f.person, height_cm: Number(f.height) || null, pants: f.pants, chair: f.chair.trim(),
+    habit_leg: f.habit, script: Number(f.script)
+  };
+  const all = [];
+  for (let r = 1; r <= ROUNDS; r++) all.push({ kind: 'round', n: r });
+  all.push({ kind: 'script', n: col.info.script });
+  col.parts = all.slice(Number(f.from));
+  col.partIdx = 0; col.saved = [];
+  beep(660, 80);                                        // also unlocks audio on this click
+  startPart();
+}
+
+function part() { return col.parts[col.partIdx]; }
+function partName(pt) { return pt.kind === 'round' ? '第 ' + pt.n + ' 轮' : '连续脚本 ' + pt.n; }
+
+function partBase(pt) {
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  return col.info.person + '_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '_' +
+    (pt.kind === 'round' ? 'r' + pt.n : 'script' + pt.n);
+}
+
+function startPart() {
+  const pt = part();
+  col.lines = []; col.lineTotal = 0; col.segsRecorded = 0; col.aborted = false; col.partActive = true; col.file = null;
+  if (col.dir) {
+    // lines collect in memory until the file is open, then go out with the first flush
+    const base = partBase(pt);
+    col.writeChain = col.writeChain.then(() => openPartFile(base)).then(f => { col.file = f; }).catch(e => {
+      col.writeErr = '在文件夹里建文件失败：' + e.message + '。这一部分会改用下载保存。';
+      notice(col.writeErr);
+    });
+    flush();
+  }
+  if (pt.kind === 'round') {
+    const seq = POSTURES.map(p => p[0]);
+    for (let i = seq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seq[i], seq[j]] = [seq[j], seq[i]]; }
+    col.seq = seq; col.segIdx = 0; col.attempt = 1;
+  }
+  meta('session', Object.assign({}, col.info, {
+    protocol: PROTOCOL, part: pt.kind, part_n: pt.n, seg_sec: SEG_SEC,
+    order: pt.kind === 'round' ? col.seq : SCRIPTS[pt.n].map(s => s[1]),
+    conn: { A: panels.A.conn && panels.A.conn.kind, B: panels.B.conn && panels.B.conn.kind },
+    started: new Date().toISOString()
+  }));
+  col.state = pt.kind === 'round' ? 'ready' : 'scriptReady';
+  render();
+}
+
+function curPose() { return POSE[col.seq[col.segIdx]]; }
+function segInfo() { return { code: col.seq[col.segIdx], round: part().n, idx: col.segIdx, attempt: col.attempt }; }
+
+function startSeg() {
+  const why = nodeProblem();
+  if (why) { alert(why + '，先把它连好再开始。'); return; }
+  col.state = 'countdown'; col.t0 = performance.now();
+  say('准备，' + curPose().name);
+  render();
+}
+function nextSeg() {
+  col.segIdx++; col.attempt = 1;
+  col.state = col.segIdx >= col.seq.length ? 'partDone' : 'ready';
+  if (col.state === 'partDone') say(partName(part()) + '完成');
+  render();
+}
+function redoSeg() {
+  if (col.lastOk) meta('seg_discard', segInfo());
+  col.attempt++; col.state = 'ready';
+  render();
+}
+
+function startScript() {
+  const why = nodeProblem();
+  if (why) { alert(why + '，先把它连好再开始。'); return; }
+  col.state = 'script'; col.t0 = performance.now(); col.scriptStep = -1; col.scriptWarn = ''; col.segsRecorded++;
+  meta('script_start', { script: part().n });
+  render();
+}
+function abortScript() {
+  meta('script_abort', { script: part().n, at_s: Math.round((performance.now() - col.t0) / 1000) });
+  col.aborted = true; col.state = 'partDone';
+  say('脚本已中止');
+  render();
+}
+
+// Close the current part: last write, then mark the file name with _partial / _aborted if needed.
+async function finishPart(suffix) {
+  const pt = part();
+  meta('part_end', { status: suffix ? suffix.slice(1) : 'complete' });
+  col.partActive = false;
+  if (col.dir) await flush();
+  const f = col.file;
+  if (f && !col.lines.length) {
+    if (suffix && !col.segsRecorded) {                  // quit before any segment was recorded: no file to keep
+      try { await f.dir.removeEntry(f.name); } catch (e) {}
+    } else {
+      if (suffix && f.handle.move) {
+        const to = f.name.replace(/\.jsonl$/, suffix + '.jsonl');
+        try { await f.handle.move(to); f.name = to; } catch (e) {}
+      }
+      col.saved.push(col.dir.name + '/' + col.info.person + '/' + f.name);
+    }
+  } else {
+    // no folder, or writing failed: hand over whatever is not on disk as a download
+    const name = partBase(pt) + (suffix || '') + (f ? '_unsaved' : '') + '.jsonl';
+    if (col.lines.length) { download(name, col.lines); col.saved.push(name + '（在下载文件夹）'); }
+  }
+  col.lines = null; col.file = null;
+}
+async function saveAndContinue() {
+  if (col.busy) return;
+  col.busy = true;
+  try {
+    const redo = col.aborted;
+    await finishPart(redo ? '_aborted' : '');
+    if (redo) { startPart(); return; }                  // aborted script: run the same part again
+    col.partIdx++;
+    if (col.partIdx < col.parts.length) startPart();
+    else { col.state = 'finished'; say('全部完成，谢谢'); render(); }
+  } finally { col.busy = false; }
+}
+
+// ---- fast ticker: countdowns, segment end, script steps ----
+setInterval(() => {
+  if (!col.on) return;
+  const t = (performance.now() - col.t0) / 1000;
+  if (col.state === 'countdown') {
+    if (t >= CD_SEC) {
+      col.state = 'rec'; col.t0 = performance.now(); col.minRate = Infinity; col.segsRecorded++;
+      meta('seg_start', segInfo());
+      beep(880, 150);
+      render();
+    } else setTimer(Math.ceil(CD_SEC - t), 1 - t / CD_SEC);
+  } else if (col.state === 'rec') {
+    const why = nodeProblem();
+    if (why) {
+      meta('seg_abort', Object.assign(segInfo(), { reason: why }));
+      col.fail = why; col.lastOk = false; col.state = 'done';
+      beep(220, 400); say('录制中断');
+      flush(); render();
+    } else if (t >= SEG_SEC) {
+      meta('seg_end', Object.assign(segInfo(), { min_rate: isFinite(col.minRate) ? col.minRate : null }));
+      col.fail = ''; col.lastOk = true; col.state = 'done';
+      beep(660, 120); say('好，放松');
+      flush(); render();
+    } else setTimer(Math.ceil(SEG_SEC - t), t / SEG_SEC);
+  } else if (col.state === 'script') {
+    const steps = SCRIPTS[part().n];
+    if (t >= SCRIPT_END) {
+      meta('script_end', { script: part().n });
+      col.state = 'partDone'; beep(660, 120); say('脚本完成');
+      render(); return;
+    }
+    let k = 0;
+    while (k + 1 < steps.length && t >= steps[k + 1][0]) k++;
+    if (k !== col.scriptStep) {
+      col.scriptStep = k;
+      meta('label', { code: steps[k][1], script: part().n, step: k });
+      beep(880, 150); say('换成，' + POSE[steps[k][1]].name);
+      render();
+    }
+    const why = nodeProblem();
+    if (why && !col.scriptWarn) { col.scriptWarn = why; meta('script_warn', { reason: why }); render(); }
+    const end = k + 1 < steps.length ? steps[k + 1][0] : SCRIPT_END;
+    setTimer(Math.ceil(end - t), t / SCRIPT_END);
+  }
+}, 100);
+
+function setTimer(sec, frac) {
+  const tm = document.getElementById('colTimer'), bar = document.getElementById('colBarFill');
+  if (tm) tm.textContent = col.state === 'script' ? fmt(sec) : sec;
+  if (bar) bar.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
+}
+
+function colEverySecond() {
+  if (!col.on) return;
+  if (col.dir && col.partActive && performance.now() - col.lastFlush > 5000) flush();   // at most ~5 s unsaved
+  if (col.state === 'setup') {
+    const ul = document.getElementById('colChecks');
+    if (ul) ul.innerHTML = checks().map(([k, t]) => '<li class="' + k + '">' + esc(t) + '</li>').join('');
+    const go = document.getElementById('colGo');
+    if (go) go.disabled = !checksPass();
+  }
+  if (col.state === 'rec' && (performance.now() - col.t0) > 1500) {
+    for (const id of ['A', 'B']) col.minRate = Math.min(col.minRate, panels[id].lastRate || 0);
+  }
+}
+
+// ---- drawing ----
+function render() {
+  if (!col.on) return;
+  const s = col.state, pt = part();
+  colBox.className = 'col-box ph-' + s;
+  const head = (right) => '<div class="col-head"><h2>采集模式' + (col.info ? ' · ' + esc(col.info.person) : '') + '</h2>' +
+    '<span class="col-meta">' + (right || '') + '</span><button data-act="quit">退出</button></div>';
+  const btn = (act, label, primary) => '<button data-act="' + act + '"' + (primary ? ' class="primary"' : '') + '>' + label + '</button>';
+  const bar = '<div class="col-bar"><div id="colBarFill"></div></div>';
+  let h = '';
+
+  if (s === 'setup') {
+    h = head('填好信息，两个节点都连上后开始') +
+      '<form id="colForm" class="col-form">' +
+      '<label>名字（小写字母，组外的人用 guest1、guest2）<input name="person" required placeholder="yuhao" autocomplete="off"></label>' +
+      '<label>身高 cm<input name="height" type="number" min="100" max="230" placeholder="175"></label>' +
+      '<label>裤子<select name="pants"><option>牛仔裤</option><option>运动裤</option><option>宽松裤</option><option>短裤</option><option>其他</option></select></label>' +
+      '<label>椅子<input name="chair" placeholder="实验室转椅"></label>' +
+      '<label>平时习惯翘哪条腿<select name="habit"><option value="R">右腿在上</option><option value="L">左腿在上</option><option value="both">都有</option><option value="none">不翘</option></select></label>' +
+      '<label>连续脚本<select name="script"><option value="1">脚本 1</option><option value="2">脚本 2</option></select></label>' +
+      '<label>从哪里开始<select name="from"><option value="0">第 1 轮（从头）</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option><option value="3">只录连续脚本</option></select></label>' +
+      '</form>' +
+      (hasFS ? '<div class="col-actions" style="margin-top:0">' + btn('pickDir', col.dir ? '换一个保存文件夹' : '选择保存文件夹') + '</div>' : '') +
+      '<ul class="col-checks" id="colChecks"></ul>' +
+      '<p class="col-hint">每轮 16 个姿态、每个 ' + SEG_SEC + ' 秒，顺序随机，共 ' + ROUNDS + ' 轮；最后一段约 5 分钟的连续脚本。每部分结束后保存一个文件。</p>' +
+      '<div class="col-actions"><button id="colGo" class="primary" data-act="begin" disabled>开始</button></div>';
+  } else if (s === 'ready' || s === 'countdown' || s === 'rec' || s === 'done') {
+    const p = curPose();
+    const where = partName(pt) + ' / 共 ' + ROUNDS + ' 轮 · 第 ' + (col.segIdx + 1) + '/' + col.seq.length + ' 段' + (col.attempt > 1 ? ' · 第 ' + col.attempt + ' 次' : '');
+    h = head(where) + '<div class="col-pose">' + esc(p.name) + '</div><p class="col-desc">' + esc(p.desc) + '</p>';
+    if (s === 'ready') {
+      h += '<p class="col-hint">摆好姿势后按 <kbd>空格</kbd> 开始。倒数 ' + CD_SEC + ' 秒后录 ' + SEG_SEC + ' 秒。按平时的习惯做，不用僵住，也不要为了让红外收到去调脚。</p>' +
+        '<div class="col-actions">' + btn('start', '开始（空格）', true) + '</div>';
+    } else if (s === 'countdown') {
+      h += '<div class="col-timer num col-warn" id="colTimer">' + CD_SEC + '</div>' + bar + '<p class="col-hint">准备，摆好姿势…</p>';
+    } else if (s === 'rec') {
+      h += '<div class="col-timer num col-bad" id="colTimer">' + SEG_SEC + '</div>' + bar + '<p class="col-hint col-bad">录制中，保持这个姿态</p>';
+    } else {
+      const next = col.segIdx + 1 < col.seq.length ? POSE[col.seq[col.segIdx + 1]].name : '（这一轮最后一段）';
+      if (col.fail) {
+        h += '<p class="col-hint col-bad">这一段中断了：' + esc(col.fail) + '。连好后重录。</p>' +
+          '<div class="col-actions">' + btn('redo', '重录这一段（R）', true) + '</div>';
+      } else {
+        const low = col.minRate < LOW_RATE;
+        h += '<p class="col-hint ' + (low ? 'col-warn' : 'col-good') + '">' +
+          (low ? '录完了，但采样率最低只有 ' + col.minRate + ' 点/秒，建议重录。' : '这一段录好了。') + '</p>' +
+          '<p class="col-hint">放松一下，重新坐好。下一个：<b>' + esc(next) + '</b></p>' +
+          '<div class="col-actions">' + btn('next', '下一段（空格）', !low) + btn('redo', '重录这一段（R）', low) + '</div>';
+      }
+    }
+  } else if (s === 'scriptReady') {
+    h = head(partName(pt)) + '<div class="col-pose">连续脚本 ' + pt.n + '</div>' +
+      '<p class="col-desc">约 ' + Math.round(SCRIPT_END / 60) + ' 分钟。页面会提示什么时候换姿势，听到提示再换。</p>' +
+      '<table class="col-table num">' + SCRIPTS[pt.n].map(([t0, c]) => '<tr><td>' + fmt(t0) + '</td><td>' + esc(POSE[c].name) + '</td></tr>').join('') +
+      '<tr><td>' + fmt(SCRIPT_END) + '</td><td>结束</td></tr></table>' +
+      '<div class="col-actions">' + btn('script', '开始脚本（空格）', true) + '</div>';
+  } else if (s === 'script') {
+    const steps = SCRIPTS[pt.n], k = Math.max(0, col.scriptStep), p = POSE[steps[k][1]];
+    const next = k + 1 < steps.length ? POSE[steps[k + 1][1]].name : '结束';
+    h = head(partName(pt) + ' · 第 ' + (k + 1) + '/' + steps.length + ' 步') +
+      '<div class="col-pose">' + esc(p.name) + '</div><p class="col-desc">' + esc(p.desc) + '</p>' +
+      '<div class="col-timer num col-bad" id="colTimer"></div>' + bar +
+      '<p class="col-hint">下一个：<b>' + esc(next) + '</b></p>' +
+      (col.scriptWarn ? '<p class="col-hint col-bad">' + esc(col.scriptWarn) + '，这段脚本建议中止后重录。</p>' : '') +
+      '<div class="col-actions">' + btn('abort', '中止脚本', !!col.scriptWarn) + '</div>';
+  } else if (s === 'partDone') {
+    h = head(partName(pt)) + '<div class="col-pose">' + esc(partName(pt)) + (col.aborted ? '已中止' : '完成') + '</div>' +
+      '<p class="col-desc">' + (col.aborted ? '会先保存这次的数据（文件名带 _aborted），然后重新录这一部分。' :
+        (col.partIdx + 1 < col.parts.length ? '保存后继续下一部分：' + esc(partName(col.parts[col.partIdx + 1])) + '。可以先站起来活动一下。' : '保存后就全部完成了。')) + '</p>' +
+      '<div class="col-actions">' + btn('save', '保存文件并继续（空格）', true) + '</div>';
+  } else if (s === 'finished') {
+    h = head('全部完成') + '<div class="col-pose">采集完成</div>' +
+      '<p class="col-desc">' + (col.dir ? '文件都已写进所选文件夹，提交到仓库就行。' :
+        '把下面这些文件从“下载”文件夹移到 <code>data/' + esc(col.info.person) + '/</code>，然后提交到仓库。') + '</p>' +
+      '<ul>' + col.saved.map(n => '<li><code>' + esc(n) + '</code></li>').join('') + '</ul>' +
+      '<div class="col-actions">' + btn('quit', '退出采集模式', true) + '</div>';
+  }
+  colBox.innerHTML = h;
+  if (s === 'setup') colEverySecond();
+  if (s === 'script') setTimer(SCRIPT_END, 0);
+}
+
+const ACTIONS = {
+  begin: () => begin(document.getElementById('colForm')),
+  start: startSeg, next: nextSeg, redo: redoSeg, script: startScript, abort: abortScript,
+  save: saveAndContinue,
+  pickDir: () => pickDir().then(render),
+  quit: () => {
+    if (col.busy) return;
+    if (col.partActive && col.segsRecorded &&
+        !confirm('确定退出采集模式？这一部分已经录的数据会保存成一个 _partial 文件。')) return;
+    colClose();
+  }
+};
+// which state each action is allowed in (a stray key press or double click does nothing)
+const ALLOWED = { begin: ['setup'], pickDir: ['setup'], start: ['ready'], next: ['done'], redo: ['done'],
+                  script: ['scriptReady'], abort: ['script'], save: ['partDone'] };
+for (const [act, states] of Object.entries(ALLOWED)) {
+  const fn = ACTIONS[act];
+  ACTIONS[act] = () => (states.includes(col.state) && !(act === 'next' && col.fail)) ? fn() : undefined;
+}
+colBox.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (b && !b.disabled) ACTIONS[b.dataset.act]();
+});
+document.addEventListener('keydown', e => {
+  if (!col.on || e.repeat || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const s = col.state;
+  if (e.code === 'Space') {
+    // Space always means "next step" here, even if a header button still has focus.
+    if (s !== 'setup' && s !== 'finished') { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); }
+    const act = { ready: 'start', scriptReady: 'script', partDone: 'save' }[s] ||
+      (s === 'done' && !col.fail ? 'next' : null);
+    if (act) ACTIONS[act]();
+  } else if (e.key === 'r' || e.key === 'R') {
+    if (s === 'done') ACTIONS.redo();
+  }
+});
+window.addEventListener('beforeunload', e => {
+  if (col.partActive && col.segsRecorded) { e.preventDefault(); e.returnValue = ''; }
+});
 </script>
 </body>
 </html>

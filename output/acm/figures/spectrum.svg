@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="297" viewBox="0 0 1000 297"><text x="10" y="29" font-family="Helvetica" font-weight="700" font-size="26" fill="#152f46">Frequency bins used by the detector</text>
+<text x="10" y="67" font-family="Helvetica" font-weight="400" font-size="22" fill="#486477">Each bin represents 0.5 Hz</text>
+<rect x="117" y="101" width="259" height="67" rx="3" fill="#e8f4f2"/>
+<rect x="55.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="74.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="92.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="111.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="129.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="148.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="166.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="185.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="203.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="222.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="240.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="259.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="277.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="296.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="314.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="333.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="351.5" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="370.0" y="111" width="12" height="45" rx="2" fill="#007e78"/>
+<rect x="388.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="407.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="425.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="444.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="462.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="481.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="499.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="518.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="536.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="555.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="573.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="592.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="610.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="629.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="647.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="666.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="684.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="703.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="721.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="740.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="758.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="777.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="795.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="814.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="832.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="851.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="869.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="888.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="906.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="925.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="943.5" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<rect x="962.0" y="111" width="12" height="45" rx="2" fill="#bbcad6"/>
+<path d="M61.5 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="47.5" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">0.5</text>
+<path d="M135.5 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="121.5" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">2.5</text>
+<path d="M246.5 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="232.5" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">5.5</text>
+<path d="M376.0 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="362.0" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">9</text>
+<path d="M598.0 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="584.0" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">15</text>
+<path d="M783.0 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="769.0" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">20</text>
+<path d="M968.0 166 v10" stroke="#152f46" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="954.0" y="202" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">25</text>
+<text x="941" y="233" font-family="Helvetica" font-weight="400" font-size="20" fill="#486477">Hz</text>
+<circle cx="246.5" cy="87" r="7" fill="#cb6420"/>
+<path d="M246.5 87 H465 L487 59 H517" stroke="#cb6420" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="532" y="67" font-family="Helvetica" font-weight="700" font-size="23" fill="#cb6420">Example peak at 5.5 Hz</text>
+<rect x="12" y="246" width="22" height="22" rx="3" fill="#007e78"/>
+<text x="46" y="266" font-family="Helvetica" font-weight="700" font-size="23" fill="#152f46">Bounce band (2.5 to 9 Hz)</text>
+<rect x="470" y="246" width="22" height="22" rx="3" fill="#bbcad6"/>
+<text x="506" y="266" font-family="Helvetica" font-weight="400" font-size="23" fill="#152f46">Other bins included in total power</text>
+</svg>

@@ -19,7 +19,7 @@ enum Mood: Equatable {
 extension AppModel {
     var mood: Mood {
         if !(left.isLive || right.isLive) { return .waiting }
-        let c = active[.crossed] != nil, b = active[.bouncing] != nil
+        let c = crossedNow, b = bouncingNow
         if c && b { return .both }
         if c { return .habit(.crossed) }
         if b { return .habit(.bouncing) }
@@ -28,7 +28,7 @@ extension AppModel {
 
     /// The habit that is closest to (or past) its reminder.
     var leadingHabit: Habit? {
-        let on = Habit.allCases.filter { active[$0] != nil }
+        let on = Habit.allCases.filter { isOn($0) }
         return on.max { elapsed($0) < elapsed($1) }
     }
 }
@@ -99,6 +99,8 @@ private struct Header: View {
                     .textCase(.uppercase)
                 Text("CrossCheck")
                     .font(Theme.rounded(32, .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             Spacer()
             ConnectionPill(count: model.connectedCount, simulated: model.simulated)

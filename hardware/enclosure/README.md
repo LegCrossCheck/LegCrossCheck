@@ -1,15 +1,6 @@
 # Enclosure
 
-v9 is current. Case A (left ankle, Node A) and Case B (right ankle, Node B) are mirror images, but the lids are not interchangeable. See `docs/HANDOFF.md` → 外壳.
+- [Case A v9](CaseA_v9_left_assembly.step) contains the left housing and lid.
+- [Case B](Case%20B%20%28right%20foot%2C%20mirrored%29.step) is the right-foot Onshape export with electronics. Its filename does not specify a revision.
 
-Files to add here (still on the Windows machine):
-
-| File | Use |
-|---|---|
-| `CaseA_v9_left_body.step`, `CaseA_v9_left_lid.step` | Left case, for printing |
-| `CaseB_v9_right_body.step`, `CaseB_v9_right_lid.step` | Right case, for printing |
-| `*_assembly.step` | Body and lid together, for viewing |
-| `CaseB_v9_right_with_feather.step` | Right case with Feather and Wing in place |
-| `archive/` | v4–v8. v8 and earlier have left and right swapped in the file names; do not use |
-
-Print in black filament (light PLA passes IR). PETG or printing the lid on its side keeps the snap arms from breaking.
+The housings are mirrored. The lids are not interchangeable. The sensor boards on the right move to the opposite wall and rotate to fit. Use black filament to limit IR leakage. The [November build notes](../../docs/HANDOFF.md) include strap and sleeve dimensions. The [report](../../output/acm/main.pdf) shows the exploded assembly.

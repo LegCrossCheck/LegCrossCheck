@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="347" viewBox="0 0 1040 347"><rect x="3" y="36" width="212" height="285" rx="9" fill="#152f46"/>
+<text x="20" y="78" font-family="Helvetica" font-weight="700" font-size="28" fill="white">ESP32-S3</text>
+<text x="20" y="107" font-family="Helvetica" font-weight="400" font-size="22" fill="white">Feather</text>
+<text x="23" y="160" font-family="Helvetica" font-weight="700" font-size="22" fill="white">D9   /   PWM</text>
+<circle cx="205" cy="153" r="4" fill="white"/>
+<text x="23" y="229" font-family="Helvetica" font-weight="700" font-size="22" fill="white">D5   /   IN</text>
+<circle cx="205" cy="222" r="4" fill="white"/>
+<text x="23" y="296" font-family="Helvetica" font-weight="700" font-size="22" fill="white">SDA + SCL</text>
+<circle cx="205" cy="289" r="4" fill="white"/>
+<path d="M215 153 H288 l7 -10 12 20 12 -20 12 20 12 -20 7 10 H416 M416 122 V184 M416 141 L460 110 V94 M416 165 L460 196 V216" stroke="#152f46" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M431 176 L458 195" stroke="#152f46" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M458 195 L452.16714051499326 184.51297228819496 446.1594653919317 193.05019483149297 Z" stroke="#152f46" stroke-width="1" fill="#152f46" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M443 216 H477 M449 223 H471 M455 230 H465" stroke="#152f46" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="287" y="127" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">1 kΩ</text>
+<text x="483" y="162" font-family="Helvetica" font-weight="700" font-size="22" fill="#152f46">PN2222</text>
+<path d="M460 94 V87 M445 87 H475 M446 64 H474 L460 86 Z M460 64 V41 H525 l7 -10 12 20 12 -20 12 20 12 -20 7 10 H675" stroke="#152f46" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="675" cy="41" r="5" fill="#152f46"/>
+<text x="687" y="49" font-family="Helvetica" font-weight="700" font-size="22" fill="#152f46">3 V</text>
+<text x="512" y="85" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">100 Ω</text>
+<text x="274" y="73" font-family="Helvetica" font-weight="700" font-size="22" fill="#cb6420">940 nm LED</text>
+<path d="M442 70 L420 55" stroke="#cb6420" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M420 55 L425.98730296681066 65.39962514630312 431.8680734343639 56.774495127225016 Z" stroke="#cb6420" stroke-width="1" fill="#cb6420" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M442 84 L420 69" stroke="#cb6420" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M420 69 L425.98730296681066 79.39962514630312 431.8680734343639 70.77449512722501 Z" stroke="#cb6420" stroke-width="1" fill="#cb6420" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M215 222 H387 V256 H645 V183 H725" stroke="#007e78" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M266 222 L216 222" stroke="#007e78" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M216 222 L226.80536522823212 227.21958640933477 226.80536522823212 216.78041359066523 Z" stroke="#007e78" stroke-width="1" fill="#007e78" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="726" y="125" width="306" height="109" rx="9" fill="#e8f4f2"/>
+<text x="745" y="161" font-family="Helvetica" font-weight="700" font-size="24" fill="#007e78">TSSP77038</text>
+<text x="745" y="196" font-family="Helvetica" font-weight="400" font-size="21" fill="#152f46">SIG      3 V      GND</text>
+<path d="M215 289 H725 M215 299 H725" stroke="#405ea2" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="319" y="328" font-family="Helvetica" font-weight="700" font-size="20" fill="#405ea2">STEMMA QT   /   I2C</text>
+<rect x="726" y="248" width="306" height="90" rx="9" fill="#edf2f7"/>
+<text x="745" y="282" font-family="Helvetica" font-weight="700" font-size="22" fill="#405ea2">LSM6DSOX + LIS3MDL</text>
+<text x="745" y="314" font-family="Helvetica" font-weight="400" font-size="20" fill="#152f46">SDA, SCL, 3 V, GND</text>
+</svg>

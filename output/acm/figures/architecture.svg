@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="328" viewBox="0 0 1000 328"><rect x="8" y="6" width="281" height="102" rx="9" fill="#152f46"/>
+<text x="28" y="44" font-family="Helvetica" font-weight="700" font-size="25" fill="white">A   /   Left ankle</text>
+<text x="28" y="82" font-family="Helvetica" font-weight="400" font-size="21" fill="#b7e1e0">IR transceiver  +  IMU</text>
+<path d="M291 58 L467 58" stroke="#007e78" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M467 58 L456.1946347717679 52.78041359066523 456.1946347717679 63.21958640933477 Z" stroke="#007e78" stroke-width="1" fill="#007e78" stroke-linejoin="round" stroke-linecap="round" />
+<text x="331" y="46" font-family="Helvetica" font-weight="700" font-size="21" fill="#007e78">BLE</text>
+<text x="311" y="85" font-family="Helvetica" font-weight="400" font-size="18" fill="#486477">JSON lines</text>
+<rect x="8" y="220" width="281" height="102" rx="9" fill="#152f46"/>
+<text x="28" y="258" font-family="Helvetica" font-weight="700" font-size="25" fill="white">B   /   Right ankle</text>
+<text x="28" y="296" font-family="Helvetica" font-weight="400" font-size="21" fill="#b7e1e0">IR transceiver  +  IMU</text>
+<path d="M291 272 L467 272" stroke="#007e78" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M467 272 L456.1946347717679 266.78041359066526 456.1946347717679 277.21958640933474 Z" stroke="#007e78" stroke-width="1" fill="#007e78" stroke-linejoin="round" stroke-linecap="round" />
+<text x="331" y="260" font-family="Helvetica" font-weight="700" font-size="21" fill="#007e78">BLE</text>
+<text x="311" y="299" font-family="Helvetica" font-weight="400" font-size="18" fill="#486477">JSON lines</text>
+<path d="M55 111 L55 216" stroke="#cb6420" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M55 216 L60.21958640933477 205.19463477176788 49.78041359066523 205.19463477176788 Z" stroke="#cb6420" stroke-width="1" fill="#cb6420" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M77 216 L77 111" stroke="#cb6420" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M77 111 L71.78041359066523 121.80536522823212 82.21958640933477 121.80536522823212 Z" stroke="#cb6420" stroke-width="1" fill="#cb6420" stroke-linejoin="round" stroke-linecap="round" />
+<text x="97" y="157" font-family="Helvetica" font-weight="700" font-size="21" fill="#cb6420">38 kHz infrared</text>
+<text x="97" y="185" font-family="Helvetica" font-weight="400" font-size="19" fill="#486477">20 / 40 cycles</text>
+<rect x="470" y="6" width="521" height="316" rx="9" fill="#edf2f7"/>
+<text x="492" y="41" font-family="Helvetica" font-weight="700" font-size="24" fill="#152f46">Phone   /   two independent decisions</text>
+<rect x="491" y="64" width="206" height="86" rx="9" fill="white"/>
+<text x="506" y="98" font-family="Helvetica" font-weight="700" font-size="23" fill="#cb6420">Crossing</text>
+<text x="506" y="128" font-family="Helvetica" font-weight="400" font-size="20" fill="#486477">Peer pulses</text>
+<path d="M698 107 H727 V182" stroke="#cb6420" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="491" y="213" width="206" height="86" rx="9" fill="white"/>
+<text x="506" y="247" font-family="Helvetica" font-weight="700" font-size="23" fill="#007e78">Bouncing</text>
+<text x="506" y="277" font-family="Helvetica" font-weight="400" font-size="20" fill="#486477">Motion spectrum</text>
+<path d="M698 256 H727 V182" stroke="#007e78" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M727 182 L763 182" stroke="#152f46" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M763 182 L752.1946347717678 176.78041359066523 752.1946347717678 187.21958640933477 Z" stroke="#152f46" stroke-width="1" fill="#152f46" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="766" y="112" width="203" height="140" rx="9" fill="#152f46"/>
+<text x="786" y="149" font-family="Helvetica" font-weight="700" font-size="24" fill="white">Habit timer</text>
+<text x="786" y="187" font-family="Helvetica" font-weight="400" font-size="21" fill="white">Notify wearer</text>
+<text x="786" y="219" font-family="Helvetica" font-weight="400" font-size="21" fill="white">Log episode</text>
+</svg>

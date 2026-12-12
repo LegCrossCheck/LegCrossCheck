@@ -61,7 +61,7 @@ final class AppModel {
     var history: [Episode] { didSet { save(history, "history") } }
 
     // MARK: Settings
-    var thresholdSeconds: Double { didSet { defaults.set(thresholdSeconds, forKey: "threshold") } }
+    var thresholdSeconds: Double { didSet { defaults.set(thresholdSeconds, forKey: "thresholdSec") } }
     var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode") } }
     var irMinRate: Int { didSet { defaults.set(irMinRate, forKey: "irMinRate") } }          // pulses per second
     var bounceSensitivity: Int { didSet { defaults.set(bounceSensitivity, forKey: "bounceSensitivity") } }  // 0 low, 1 normal, 2 high
@@ -85,13 +85,13 @@ final class AppModel {
     private static let minLogged: TimeInterval = 5
 
     var threshold: TimeInterval { demoMode ? 5 : thresholdSeconds }
-    var repeatEvery: TimeInterval { demoMode ? 15 : max(60, thresholdSeconds * 2) }
+    var repeatEvery: TimeInterval { demoMode ? 15 : max(30, thresholdSeconds * 2) }
     var rmsThreshold: Double { [180, 120, 80][max(0, min(2, bounceSensitivity))] }
     var connectedCount: Int { [left, right].filter { $0.connected }.count }
 
     init() {
         let d = UserDefaults.standard
-        thresholdSeconds = d.object(forKey: "threshold") as? Double ?? 30
+        thresholdSeconds = d.object(forKey: "thresholdSec") as? Double ?? 5
         demoMode = d.bool(forKey: "demoMode")
         irMinRate = d.object(forKey: "irMinRate") as? Int ?? 3
         bounceSensitivity = d.object(forKey: "bounceSensitivity") as? Int ?? 1
@@ -193,7 +193,11 @@ final class AppModel {
                 remind(habit, after: elapsed)
             }
             active[habit] = a
-        } else if let a = active[habit], now.timeIntervalSince(a.lastSeen) > Self.grace {
+        } else if let a = active[habit] {
+            // Legs back to normal: drop the banner at once, but keep the episode open for a short
+            // grace period so a brief gap doesn't split it in two. No reminders fire while off.
+            if banner?.habit == habit { banner = nil }
+            guard now.timeIntervalSince(a.lastSeen) > Self.grace else { return }
             let length = a.lastSeen.timeIntervalSince(a.start)
             if length >= Self.minLogged {
                 history.append(Episode(habit: habit, start: a.start, duration: length, reminded: a.reminders > 0))
@@ -208,12 +212,13 @@ final class AppModel {
 
     /// How far the current episode is toward its first reminder, 0...1.
     func progress(_ habit: Habit) -> Double {
-        guard let a = active[habit] else { return 0 }
-        return min(1, now.timeIntervalSince(a.start) / threshold)
+        min(1, elapsed(habit) / threshold)
     }
 
+    /// Length of the current episode; stops counting the moment the habit ends.
     func elapsed(_ habit: Habit) -> TimeInterval {
-        active[habit].map { now.timeIntervalSince($0.start) } ?? 0
+        guard let a = active[habit] else { return 0 }
+        return (isOn(habit) ? now : a.lastSeen).timeIntervalSince(a.start)
     }
 
     private func remind(_ habit: Habit, after seconds: TimeInterval) {
@@ -239,7 +244,7 @@ final class AppModel {
         let e = today.filter { $0.habit == habit }
         var secs = e.reduce(0) { $0 + $1.duration }
         var count = e.count
-        if let a = active[habit] { secs += now.timeIntervalSince(a.start); count += 1 }
+        if active[habit] != nil { secs += elapsed(habit); count += 1 }
         return (count, secs)
     }
 

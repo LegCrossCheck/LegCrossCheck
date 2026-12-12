@@ -1,0 +1,147 @@
+% Compile with XeLaTeX + BibTeX or Tectonic.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{balance}
+\setlength{\emergencystretch}{2em}
+\settopmatter{printacmref=false,printfolios=true}
+\definecolor{draftred}{HTML}{AC1B25}
+\newcommand{\AI}[1]{{\color{draftred}#1}}
+\graphicspath{{figures/}}
+\begin{document}
+\title[CrossCheck]{CrossCheck: Ankle-Worn Reminders for\\Leg Crossing and Bouncing}
+\author{Kevin Chen}
+\affiliation{\institution{University of Illinois Urbana-Champaign}
+\city{Urbana}\state{Illinois}\country{USA}}
+\email{kevinc19@illinois.edu}
+\author{Yuhao Cheng}
+\affiliation{\institution{University of Illinois Urbana-Champaign}
+\city{Urbana}\state{Illinois}\country{USA}}
+\email{yuhaoc7@illinois.edu}
+\author{Tong Li}
+\affiliation{\institution{University of Illinois Urbana-Champaign}
+\city{Urbana}\state{Illinois}\country{USA}}
+\email{tongli5@illinois.edu}
+\renewcommand{\shortauthors}{Chen, Cheng, and Li}
+\begin{abstract}
+\AI{CrossCheck uses two ankle-worn sensors and a phone to remind a seated user when a habit persists. The devices exchange coded infrared bursts and stream inertial measurements over Bluetooth Low Energy (BLE). We built both nodes, designed their enclosures and implemented detection and feedback on iOS. In three rounds with one wearer, the system detected all reported bouncing windows and all crossed windows across six poses. Brief fidgets were the hardest case. About 30\% of fidget windows passed the motion rule, but none triggered a reminder in the reported trials.}
+\end{abstract}
+\keywords{wearable sensing, infrared, inertial measurement, Bluetooth Low Energy, activity recognition}
+\maketitle
+\noindent{\small\AI{CS 437, Fall 2026. AI-generated draft throughout. Selected paragraphs appear in red.}}
+\section{Introduction}
+A student working through a problem may bounce a heel for several minutes before a neighbor mentions it. A scheduled reminder can arrive long after the movement stops. A reminder triggered by every shift would interrupt the student each time they stretch. We wanted to catch a sustained action while the wearer could still recognize what prompted the alert.
+
+\AI{A wrist can stay still on a keyboard while a heel moves. A single ankle sensor can measure the heel's motion, but a stationary shin can have the same tilt in several seated poses. A second sensor lets us observe how the legs face each other. The wearer can change seats without moving a camera or installing a sensor under a chair.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{architecture.pdf}
+  \caption{Each ankle sends its own measurements to the phone. The infrared path between the two nodes carries evidence of alignment. Both habits can be active at once.}
+  \Description{Two nodes exchange infrared bursts and each streams data to a phone over BLE. The phone evaluates two habits separately.}
+  \label{fig:architecture}
+\end{figure}
+\subsection{System design}
+We considered ultra-wideband ranging in the proposal. Distance is ambiguous when a wearer places both feet side by side. We chose to test a directional link (Figure~\ref{fig:architecture}). The ports face outward when the wearer sits normally. When one foot moves past the other, the ports can face each other. The phone evaluates this link alongside the motion of each leg and keeps a local history.
+\section{Mechanical and electrical design}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.58\linewidth]{assembly.pdf}
+  \caption{Exploded projection of the right assembly from our STEP model. The separation between layers is exaggerated.}
+  \Description{From top to bottom, the lid, battery, Feather, proto board and enclosure with strap slots.}
+  \label{fig:assembly}
+\end{figure}
+\subsection{Packaging two ankle nodes}
+Each ankle carries an ESP32-S3 Feather, a 500\,mAh LiPo cell, an inertial measurement unit (IMU), a 940\,nm LED and a TSSP77038 receiver~\cite{parts}. As Figure~\ref{fig:assembly} shows, the soldered proto board fits below the Feather and the battery rests above it.
+
+We needed mirror-image cases but had two identical sets of circuit boards. On the right side we moved the sensor boards to the opposite wall and rotated them so their connectors would fit. The strap passes through slots on either side of the housing.
+
+\subsection{Limiting optical leakage}
+\AI{Light leaking through pale plastic could reach the receiver on the same ankle. Over nine enclosure iterations we adopted a black housing and a 5\,mm tall sleeve around the LED. The sleeve blocks light escaping backward. The opening also limits the angles at which the opposite ankle can see the emitter.}
+\subsection{Driving and reading the sensors}
+The Feather drives a PN2222 through a $1\,\mathrm{k}\Omega$ base resistor on D9 (Figure~\ref{fig:circuit}). The transistor switches the LED current through a $100\,\Omega$ series resistor. An interrupt on D5 times each low pulse from the demodulating receiver. A STEMMA QT cable connects the LSM6DSOX and LIS3MDL board over I$^2$C. The detector uses acceleration and angular velocity.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{circuit.pdf}
+  \caption{Sensing circuit shared by both nodes. The drawing shows the LED current path, receiver signal and IMU bus. Power and ground connections on the two sensor boards are labeled.}
+  \Description{D9 drives an LED through a PN2222. D5 reads the optical receiver. The IMU connects over I2C.}
+  \label{fig:circuit}
+\end{figure}
+\section{From pulses to motion features}
+\subsection{Identifying the other ankle}
+The two C++ sketches use Arduino-ESP32 and Adafruit drivers~\cite{arduino}. Both emit a 38\,kHz carrier (Figure~\ref{fig:timing}). Node A sends 20 cycles and accepts pulses lasting 840--1,320\,$\mu$s. Node B sends 40 cycles and accepts 300--800\,$\mu$s. Each node ignores pulse starts during its burst and for 1.5\,ms afterward. Adding 0--20\,ms of random delay to a 50\,ms transmit interval helps prevent repeated collisions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{timing.pdf}
+  \caption{Two bursts aligned at their start for comparison. Shading shows the beginning of the post-transmission interval. The nodes transmit independently.}
+  \Description{The pulses of nodes A and B last 0.53 and 1.05 milliseconds respectively. Reception is disabled for 1.5 milliseconds after each.}
+  \label{fig:timing}
+\end{figure}
+
+\subsection{Detecting periodic motion}
+Each node samples acceleration and angular velocity at 100\,Hz. Every ten samples, the app centers each axis of the latest 200 samples. It estimates the principal direction $v$ of acceleration with 12 power iterations on the covariance matrix. Projecting the centered acceleration onto $v$ avoids assuming that a particular board axis always points up.
+
+The app applies a Hann window to the projection and evaluates spectral power $P_k$ at frequencies $f_k=0.5k$ Hz. It compares power in the bounce band (Figure~\ref{fig:spectrum}) to the total analyzed power:
+\[
+  R=\frac{\sum_{k=5}^{18}P_k}{\sum_{k=1}^{50}P_k},
+  \qquad f_{\mathrm{peak}}=0.5\,\underset{1\le k\le50}{\mathrm{arg\,max}}\ P_k\ \mathrm{Hz}.
+\]
+At normal sensitivity, a window passes if acceleration RMS exceeds 120\,mg, gyroscope RMS stays below $90^\circ$/s, $2.5\le f_{\mathrm{peak}}\le9$\,Hz and $R>0.5$. Here mg denotes one thousandth of gravitational acceleration.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{spectrum.pdf}
+  \caption{The detector sums power in 14 of the 50 frequency bins. Equal-height marks show bin membership. The 5.5\,Hz example illustrates where a typical heel bounce falls.}
+  \Description{Bins from 2.5 to 9 Hz form the bounce band within a spectrum from 0.5 to 25 Hz.}
+  \label{fig:spectrum}
+\end{figure}
+\section{Detection results}
+The evaluation in our final project video covered one wearer and about an hour of recording. The structured portion included three rounds of 16 prompted activities. Each activity lasted ten seconds, giving 48 trials and eight minutes of prompted activity within the longer session.
+
+\AI{We excluded the earlier logs because a hardware fault affected those recordings. The results in Figure~\ref{fig:results} follow the evaluation presented in the final video~\cite{video}. We report its percentages directly because the presentation does not give the number of windows in each category.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{results.pdf}
+  \caption{The motion detector flags two-second windows. The crossing results combine six poses. The zero for normal sitting counts false alarms, while the percentages describe windows.}
+  \Description{Bounce windows flagged: 100 percent for bouncing, about 30 percent for fidgets and zero for still, crossed or walking. All crossed windows detected, no false alarms in normal sitting.}
+  \label{fig:results}
+\end{figure}
+
+\subsection{Which movements passed the motion rule?}
+Every two-second window of deliberate bouncing passed. Sitting still, crossing without bouncing and walking produced no positive bounce windows. Small fidgets passed about 30\% of the time. In the reported trials these movements stopped before a reminder fired.
+
+\AI{A positive window and a phone alert answer different questions. The first indicates that a short movement resembles bouncing. The second requires enough recent windows to agree and the detected state to persist. Measuring interruptions during a full day would require counting alerts over time.}
+
+\balance
+\subsection{Does leg order matter?}
+We tested knee-over-knee, ankle crossing and figure-four sitting with either leg on top. The infrared link detected all reported crossed windows across these six poses. Normal sitting produced no false alarms. These results cover the poses and wearer tested. They leave open how well the link tolerates different strap positions, clothing and seating arrangements.
+\section{Integration and lessons learned}
+\subsection{How evidence becomes a reminder}
+Each node sends ten samples per JSON line through Nordic UART Service notifications~\cite{nordic}. The Core Bluetooth client buffers fragments per device until it receives a newline. Separate status lines carry IR counts and battery readings five times per second. The browser monitor records the same format for offline analysis.
+
+The SwiftUI app~\cite{apple} holds a qualifying IR hit for 1.5 seconds. It tracks up to 30 motion decisions per ankle and requires at least ten decisions with a positive fraction of 60\% or more. Each habit has its own timer (Figure~\ref{fig:episode}). A five-second threshold in the demo therefore means five seconds of detected activity. The motion window and vote introduce additional delay.
+
+In the recorded crossing demo, the left ankle reported 14 pulses/s while the right reported no link. One direction was enough to trigger a phone notification. When the state clears, the banner disappears. A three-second grace period keeps brief gaps from splitting the history, and the app suppresses reminders while the state is off.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{episode.pdf}
+  \caption{Example episode. A return during the grace period continues the same episode.}
+  \Description{Detection starts at zero, notification at five seconds, activity clears at seven seconds and the episode closes at ten seconds.}
+  \label{fig:episode}
+\end{figure}
+
+\subsection{What we would test next}
+A hardware fault in an early session showed why we need a check before each recording. We would test each optical direction separately, verify the pulse counts on both nodes and save the hardware revision with each trial. Then we could repeat each pose at several strap angles.
+
+\AI{The next useful measurement is false reminders per hour for new wearers. We would keep the thresholds fixed and record missed episodes and alert delay during longer study sessions. Five hours from a 500\,mAh cell assumes a 100\,mA average draw. We still need a full discharge test.}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\section*{Team Contributions}
+\textbf{Kevin Chen} worked on firmware, pulse discrimination and integration, documented the build and presented the sensing methods and tests.
+
+\textbf{Yuhao Cheng} recorded the labeled trials, implemented the iOS client, signal processing, reminders and history, and demonstrated the system on camera.
+
+\textbf{Tong Li} built the wearable hardware and presented the board stack, shielding, enclosure iterations and battery constraints.
+\end{document}

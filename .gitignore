@@ -7,3 +7,15 @@ build/
 *.kicad_prl
 .history/
 *-backups/
+
+# Local recordings, capture logs and render intermediates
+/sources_for_demo/
+/yuhao_data/
+/render/
+/video/timing/
+/output/*.zip
+/output/latex/
+/output/pdf/
+/output/acm/preview.png
+*.xcuserstate
+xcuserdata/

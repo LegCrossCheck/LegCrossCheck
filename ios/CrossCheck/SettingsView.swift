@@ -24,7 +24,7 @@ struct SettingsView: View {
                             Spacer()
                             Text("\(Int(model.thresholdSeconds)) s").monospacedDigit().foregroundStyle(Theme.secondary)
                         }
-                        Slider(value: $model.thresholdSeconds, in: 10...120, step: 5)
+                        Slider(value: $model.thresholdSeconds, in: 3...60, step: 1)
                             .tint(Theme.calm)
                     }
                     .disabled(model.demoMode)
@@ -72,7 +72,7 @@ struct SettingsView: View {
                 Section {
                     Button("Clear history", role: .destructive) { confirmClear = true }
                 } footer: {
-                    Text("CrossCheck · CS 437 · Yuhao Cheng, Tong Li, Kaijia Chen")
+                    Text("CrossCheck · CS 437 · Kevin Chen, Yuhao Cheng, Tong Li")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 16)
                 }

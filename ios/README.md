@@ -25,12 +25,11 @@ Bluetooth does not work in the iOS Simulator. To look at the screens without har
 | Crossed | IR status lines (`seen`, `rx`) | Either node receives the other's IR at ≥ 3 pulses/s (adjustable); holds 1.5 s after the last hit |
 | Bouncing | IMU batches, 100 Hz | Per 2 s window: dynamic acceleration RMS > 120 mg, peak frequency 2.5–9 Hz, > 50% of power in that band, gyro RMS < 90 °/s. Bouncing when ≥ 60% of the windows in the last 3 s pass |
 
-A reminder fires once the habit has lasted the threshold (30 s by default, 5 s in Demo mode) and
+A reminder fires once the habit has lasted the threshold (5 s by default, adjustable from 3 to 60 s, fixed at 5 s in Demo mode) and
 repeats while it continues. Breaks of up to 3 s don't reset the timer. Episodes of 5 s or longer
 go into today's history.
 
-The bounce thresholds come from Yuhao's 2026-11-25 recordings: real bouncing passed, sitting still,
-crossing and walking never did.
+For the one-wearer evaluation, see the [report](../output/acm/main.pdf). Earlier logs affected by a hardware fault are excluded from the results.
 
 ## Files
 

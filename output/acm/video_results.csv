@@ -1,0 +1,8 @@
+detector,activity,metric,value,unit,source
+bounce,Bouncing,flagged windows,100,percent,Kevin / K6
+bounce,Sitting still,flagged windows,0,percent,Kevin / K6
+bounce,Legs crossed,flagged windows,0,percent,Kevin / K6
+bounce,Walking,flagged windows,0,percent,Kevin / K6
+bounce,Fidgeting,flagged windows,approximately 30,percent,Kevin / K6
+crossing,six crossing poses,detected windows,100,percent,Kevin / K7
+crossing,normal sitting,false alarms,0,count,Kevin / K7
